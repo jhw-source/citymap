@@ -42,6 +42,10 @@
     font-family:inherit;transition:.15s}
   #bgmBtn:hover{background:#f8eccd;border-color:#c9b68d}
   #bgmBtn.playing{background:#e8f2e0;border-color:#a9c79a;color:#3f6b2f}
+  #layoutBtn{margin:0 0 16px;padding:7px 14px;font-size:13px;color:#5a4a2f;cursor:pointer;
+    background:#fdf6e3;border:1px solid #d8c9a8;border-radius:20px;
+    font-family:inherit;transition:.15s}
+  #layoutBtn:hover{background:#f8eccd;border-color:#c9b68d}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #eef2f8;vertical-align:top}
   th{color:#8b9bb4;font-weight:400;font-size:12px}
@@ -61,16 +65,17 @@
   #mask{position:fixed;inset:0;background:rgba(40,30,15,.28);z-index:15;display:none}
   #mask.on{display:block}
   @media (max-width:700px){
-    #wrap{flex-direction:column}
-    #mapBox{flex:0 0 50vh;height:50vh}
     #tip{font-size:11px}
-    #panel{width:auto;flex:1;border-left:none;border-top:1px solid #e6ddc9;padding:14px 14px 24px}
-    #panel h1{font-size:15px}
-    #stats{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
-    .stat .v{font-size:17px}
-    #list{padding-bottom:20px}
-    #sheet{display:flex}
   }
+  body[data-layout="mobile"] #wrap{flex-direction:column}
+  body[data-layout="mobile"] #mapBox{flex:0 0 50vh;height:50vh}
+  body[data-layout="mobile"] #panel{width:auto;flex:1;border-left:none;border-top:1px solid #e6ddc9;padding:14px 14px 24px}
+  body[data-layout="mobile"] #panel h1{font-size:15px}
+  body[data-layout="mobile"] #stats{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+  body[data-layout="mobile"] .stat .v{font-size:17px}
+  body[data-layout="mobile"] #list{padding-bottom:20px}
+  body[data-layout="mobile"] #sheet{display:flex}
+  body[data-layout="mobile"] #layoutBtn{padding:5px 12px;font-size:12px}
 </style>
 </head>
 <body>
@@ -84,6 +89,7 @@
     <div class="sub" id="sub">52 人 · 20 个城市</div>
     <div id="stats"></div>
     <button id="bgmBtn">▶ 播放音乐</button>
+    <button id="layoutBtn" style="margin-left:8px">⇄ 切换排版</button>
     <audio id="bgm" src="./music.mp3" loop preload="none"></audio>
     <div id="back">← 返回全部城市</div>
     <div id="list"></div>
@@ -390,6 +396,29 @@ function showFallback(msg){
   });
 
   window.addEventListener('resize', function(){ chart.resize(); });
+  window.__chart = chart;
+})();
+
+/* ---------- 排版切换 ---------- */
+(function(){
+  var btn = document.getElementById('layoutBtn');
+  var KEY = 'citymap-layout';
+
+  function apply(mode){
+    document.body.setAttribute('data-layout', mode);
+    if (btn) btn.textContent = (mode === 'mobile') ? '⇄ 切到电脑排版' : '⇄ 切到手机排版';
+    setTimeout(function(){ if (window.__chart) window.__chart.resize(); }, 320);
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  apply(saved || (window.innerWidth < 700 ? 'mobile' : 'desktop'));
+
+  if (btn) btn.onclick = function(){
+    var now = document.body.getAttribute('data-layout') === 'mobile' ? 'desktop' : 'mobile';
+    try { localStorage.setItem(KEY, now); } catch (e) {}
+    apply(now);
+  };
 })();
 </script>
 </body>
