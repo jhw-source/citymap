@@ -63,7 +63,7 @@
     <div class="sub" id="sub">52 人 · 20 个城市</div>
     <div id="stats"></div>
     <button id="bgmBtn">▶ 播放音乐</button>
-    <audio id="bgm" src="./music.mp3" loop preload="auto"></audio>
+    <audio id="bgm" src="./music.mp3" loop preload="none"></audio>
     <div id="back">← 返回全部城市</div>
     <div id="list"></div>
   </div>
@@ -264,7 +264,10 @@ function showFallback(msg){
   if (!window.CHINA_GEO) { showFallback('china.js 没载入'); return; }
 
   echarts.registerMap('china', window.CHINA_GEO);
-  var chart = echarts.init(document.getElementById('map'));
+  var chart = echarts.init(document.getElementById('map'), null, {
+    renderer: 'canvas',
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+  });
 
   var g = groupByCity();
   var maxN = 1;
@@ -308,7 +311,7 @@ function showFallback(msg){
       emphasis: { itemStyle: { areaColor: '#f3e6c6' }, label: { show: false } }
     },
     series: [{
-      type: 'effectScatter',
+      type: (window.innerWidth < 700) ? 'scatter' : 'effectScatter',
       coordinateSystem: 'geo',
       data: points,
       rippleEffect: { scale: 2.8, brushType: 'stroke' },
